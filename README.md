@@ -68,7 +68,7 @@ npm run dev                   # http://localhost:5173（/api 代理到 3000）
 npm run build
 ```
 
-生产形态（仅服务器）：`docker compose up -d --build`，随后 `docker compose exec api node prisma/seed.js`。
+生产形态（仅服务器）：先按根目录 `.env.example` 创建 `.env`（`MYSQL_ROOT_PASSWORD`、`MYSQL_PASSWORD`、`JWT_SECRET`、`CORS_ORIGIN` 等，`.env` 不入库），再 `docker compose up -d --build`，随后 `docker compose exec api node prisma/seed.js`；入口脚本自动执行 `prisma migrate deploy`。
 
 ## 演示账号（虚构，仅演示用）
 
