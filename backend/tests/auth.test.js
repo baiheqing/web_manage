@@ -96,7 +96,7 @@ describe('T02 注册参数异常', () => {
 })
 
 describe('T03 登录正常', () => {
-  it('200 返回 token 与 user，token 可通过 requireAuth 且 payload.sub 为用户 id', async () => {
+  it('T03 200 返回 token 与 user，token 可通过 requireAuth、payload.sub 为用户 id 且可访问 GET /api/groups', async () => {
     const username = uniqueUsername('t03')
     const reg = await registerUser({ username, displayName: '李四' })
     expect(reg.status).toBe(201)
@@ -116,12 +116,17 @@ describe('T03 登录正常', () => {
     const decoded = jwt.verify(token, config.jwtSecret)
     expect(decoded.sub).toBe(String(reg.body.data.user.id))
 
-    // T03 的「GET /api/groups 200」在 P0-06 实现小组接口后补充断言；此处用受 requireAuth 保护的探针路由验证 token 可用
+    // 受 requireAuth 保护的探针路由：验证 token 携带的身份可用
     const probe = express()
     probe.get('/probe', requireAuth, (req, res) => ok(res, { userId: req.user.id }))
     const probeRes = await request(probe).get('/probe').set('Authorization', `Bearer ${token}`)
     expect(probeRes.status).toBe(200)
     expect(probeRes.body.data.userId).toBe(reg.body.data.user.id)
+
+    // T03：带 token GET /api/groups → 200（P0-06 补齐；新用户尚未加入任何小组，返回空数组）
+    const groupsRes = await request(app).get('/api/groups').set('Authorization', `Bearer ${token}`)
+    expect(groupsRes.status).toBe(200)
+    expect(groupsRes.body).toEqual({ code: 0, message: 'ok', data: [] })
   })
 })
 
