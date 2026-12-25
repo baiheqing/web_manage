@@ -1,0 +1,20 @@
+{
+  "name": "classboard-api",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "课业看板 ClassBoard 后端 API",
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  },
+  "scripts": {
+    "seed": "node prisma/seed.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "bcryptjs": "^3.0.3"
+  },
+  "devDependencies": {
+    "prisma": "^6.19.3"
+  }
+}
