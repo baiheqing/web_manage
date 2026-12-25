@@ -1,0 +1,33 @@
+# 备份范围：仅项目代码及其运行必需的工程配置。
+# 文档、WorkBuddy 会话数据、历史归档一律不备份；需要时经用户同意后删除对应忽略行再提交。
+
+# —— 文档（待用户明确同意后再入库）——
+/AGENTS.md
+/项目指导书.md
+/项目总体规划说明书.md
+/公网与部署说明.md
+/web管理系统可行性分析.md
+/交接文档.md
+/docs/
+
+# —— 缺少也不影响项目运行的内容 ——
+/.workbuddy/
+/.archive/
+
+# —— 依赖与构建产物 ——
+node_modules/
+dist/
+.vite/
+coverage/
+
+# —— 环境变量与密钥 ——
+.env
+.env.*
+!.env.example
+
+# —— 日志 / 数据库备份 / 系统文件 ——
+*.log
+*.sql
+*.bak
+.DS_Store
+Thumbs.db
