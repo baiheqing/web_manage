@@ -2,6 +2,7 @@ import express from 'express'
 import config from './config.js'
 import healthRoutes from './routes/health.routes.js'
 import authRoutes from './routes/auth.routes.js'
+import groupsRoutes from './routes/groups.routes.js'
 import { requireAuth } from './middleware/requireAuth.js'
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js'
 
@@ -49,6 +50,7 @@ export function createApp() {
 
   app.use('/api/health', healthRoutes)
   app.use('/api/auth', authRoutes)
+  app.use('/api/groups', groupsRoutes)
 
   app.use(notFoundHandler)
   app.use(errorHandler)
