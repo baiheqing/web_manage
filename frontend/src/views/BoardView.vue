@@ -10,6 +10,7 @@ import { useAuthStore } from '@/stores/auth.js'
 import TaskCard from '@/components/TaskCard.vue'
 import TaskFormDialog from '@/components/TaskFormDialog.vue'
 import DeliverableDialog from '@/components/DeliverableDialog.vue'
+import SummaryPanel from '@/components/SummaryPanel.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -189,7 +190,7 @@ onMounted(loadGroup)
           </div>
         </el-tab-pane>
         <el-tab-pane v-if="isLeader" label="未交汇总" name="summary">
-          <el-empty description="未交汇总将在 P0-12 实现" />
+          <SummaryPanel v-if="activeTab === 'summary'" :group-id="group.id" :group-name="group.name" />
         </el-tab-pane>
       </el-tabs>
       <TaskFormDialog v-model="createVisible" :members="group.members" :loading="creating" @submit="submitCreate" />
