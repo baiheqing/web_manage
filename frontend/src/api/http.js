@@ -20,6 +20,15 @@ http.interceptors.request.use((config) => {
   return config
 })
 
+// 统一错误对象：保留 HTTP 状态码供页面区分 403/404 等状态
+function createError(message, status) {
+  const error = new Error(message)
+  if (status) {
+    error.status = status
+  }
+  return error
+}
+
 function handleUnauthorized(message) {
   if (redirecting) {
     return
@@ -45,7 +54,7 @@ http.interceptors.response.use(
     }
     const message = body?.message || '请求失败，请稍后重试'
     ElMessage.error(message)
-    return Promise.reject(new Error(message))
+    return Promise.reject(createError(message, body?.code || response.status))
   },
   (error) => {
     const status = error?.response?.status
@@ -57,11 +66,11 @@ http.interceptors.response.use(
     // 登录/注册自身的 401 只提示文案，不跳转（避免登录页刷新丢提示）
     if (status === 401 && !isAuthRequest) {
       handleUnauthorized(message)
-      return Promise.reject(new Error(message))
+      return Promise.reject(createError(message, status))
     }
 
     ElMessage.error(message)
-    return Promise.reject(new Error(message))
+    return Promise.reject(createError(message, status))
   },
 )
 
