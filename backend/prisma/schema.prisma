@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum TaskStatus {
+  TODO
+  DOING
+  DONE
+}
+
+model User {
+  id            Int           @id @default(autoincrement()) @db.UnsignedInt
+  username      String        @unique @db.VarChar(20)
+  passwordHash  String        @map("password_hash") @db.VarChar(100)
+  displayName   String        @map("display_name") @db.VarChar(20)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.DateTime(3)
+  ownedGroups   Group[]       @relation("GroupOwner")
+  memberships   GroupMember[]
+  assignedTasks Task[]        @relation("TaskAssignee")
+  createdTasks  Task[]        @relation("TaskCreator")
+
+  @@map("users")
+}
+
+model Group {
+  id         Int           @id @default(autoincrement()) @db.UnsignedInt
+  name       String        @db.VarChar(30)
+  inviteCode String        @unique @map("invite_code") @db.VarChar(8)
+  ownerId    Int           @map("owner_id") @db.UnsignedInt
+  createdAt  DateTime      @default(now()) @map("created_at") @db.DateTime(3)
+  owner      User          @relation("GroupOwner", fields: [ownerId], references: [id])
+  members    GroupMember[]
+  tasks      Task[]
+
+  @@map("groups")
+}
+
+model GroupMember {
+  id       Int      @id @default(autoincrement()) @db.UnsignedInt
+  groupId  Int      @map("group_id") @db.UnsignedInt
+  userId   Int      @map("user_id") @db.UnsignedInt
+  joinedAt DateTime @default(now()) @map("joined_at") @db.DateTime(3)
+  group    Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId])
+  @@index([userId])
+  @@map("group_members")
+}
+
+model Task {
+  id          Int        @id @default(autoincrement()) @db.UnsignedInt
+  groupId     Int        @map("group_id") @db.UnsignedInt
+  title       String     @db.VarChar(60)
+  assigneeId  Int        @map("assignee_id") @db.UnsignedInt
+  dueDate     DateTime   @map("due_date") @db.DateTime(3)
+  status      TaskStatus @default(TODO)
+  deliverable String?    @db.Text
+  completedAt DateTime?  @map("completed_at") @db.DateTime(3)
+  createdBy   Int        @map("created_by") @db.UnsignedInt
+  createdAt   DateTime   @default(now()) @map("created_at") @db.DateTime(3)
+  group       Group      @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  assignee    User       @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  creator     User       @relation("TaskCreator", fields: [createdBy], references: [id])
+
+  @@index([groupId, status])
+  @@index([assigneeId, status])
+  @@map("tasks")
+}

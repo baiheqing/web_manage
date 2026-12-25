@@ -28,6 +28,8 @@ coverage/
 # —— 日志 / 数据库备份 / 系统文件 ——
 *.log
 *.sql
+# Prisma 迁移脚本属于工程代码，不属于数据库备份（用户确认放行）
+!backend/prisma/migrations/**/*.sql
 *.bak
 .DS_Store
 Thumbs.db
