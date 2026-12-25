@@ -34,6 +34,15 @@ router.post('/join', requireAuth, validateBody(joinGroupSchema), async (req, res
   }
 })
 
+// 接口 9：GET /api/groups/:gid/summary —— 仅组长（未交汇总）
+router.get('/:gid/summary', requireAuth, async (req, res, next) => {
+  try {
+    return ok(res, await groupService.getGroupSummary(req.params.gid, req.user.id))
+  } catch (err) {
+    return next(err)
+  }
+})
+
 // 接口 6：GET /api/groups/:gid —— 本组成员；先 404 后 403
 router.get('/:gid', requireAuth, async (req, res, next) => {
   try {
