@@ -19,3 +19,8 @@ export function joinGroup(payload) {
 export function getGroup(gid) {
   return http.get(`/groups/${gid}`)
 }
+
+// 接口 9：未交汇总（仅组长）→ { groupId, generatedAt, counts, undone }
+export function getGroupSummary(gid) {
+  return http.get(`/groups/${gid}/summary`)
+}

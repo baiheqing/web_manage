@@ -34,7 +34,9 @@ export function isDoneStatus(status) {
 }
 
 // actorRole: 'LEADER' | 'MEMBER'（即 group.myRole）；isAssignee: 当前用户是否该任务负责人
-export function canTransition({ from, to, actorRole, isAssignee } = {}) {
+export function canTransition(params) {
+  if (!params || typeof params !== 'object') return false
+  const { from, to, actorRole, isAssignee } = params
   if (!STATUS_META[from] || !STATUS_META[to]) return false
   if (actorRole !== 'LEADER' && actorRole !== 'MEMBER') return false
   const rule = TRANSITIONS[`${from}:${to}`]
@@ -44,7 +46,8 @@ export function canTransition({ from, to, actorRole, isAssignee } = {}) {
 }
 
 // 卡片操作按钮显隐（开始处理 / 标记完成 / 打回）：按 角色 + 负责人 + 状态 计算
-export function getTaskActions({ status, actorRole, isAssignee } = {}) {
+export function getTaskActions(params = {}) {
+  const { status, actorRole, isAssignee } = params ?? {}
   return {
     canStart: status === 'TODO' && canTransition({ from: 'TODO', to: 'DOING', actorRole, isAssignee }),
     canFinish: status === 'DOING' && canTransition({ from: 'DOING', to: 'DONE', actorRole, isAssignee }),
