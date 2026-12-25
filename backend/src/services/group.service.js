@@ -1,8 +1,8 @@
 import { randomInt } from 'node:crypto'
 import prisma from '../lib/prisma.js'
 import { conflict, notFound } from '../lib/errors.js'
-import { toTaskView } from '../lib/taskView.js'
-import { assertGroupMember } from './access.service.js'
+import { toTaskView, buildSummary } from '../lib/taskView.js'
+import { assertGroupMember, assertLeader } from './access.service.js'
 
 // BR-03：邀请码 6 位，字符集固定，全局唯一（冲突重生成）
 export const INVITE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -133,4 +133,17 @@ export async function getGroupDetail(rawGid, userId) {
     members,
     tasks,
   }
+}
+
+// 接口 9：GET /api/groups/:gid/summary —— 仅组长（BR-07 / BR-08 / §5.3）
+export async function getGroupSummary(rawGid, userId) {
+  const group = await assertGroupMember(rawGid, userId)
+  assertLeader(group, userId)
+
+  const tasks = await prisma.task.findMany({
+    where: { groupId: group.id },
+    include: { assignee: { select: { id: true, displayName: true } } },
+    orderBy: [{ dueDate: 'asc' }, { id: 'asc' }],
+  })
+  return buildSummary({ groupId: group.id, tasks, now: new Date() })
 }

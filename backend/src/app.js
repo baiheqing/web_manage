@@ -3,7 +3,7 @@ import config from './config.js'
 import healthRoutes from './routes/health.routes.js'
 import authRoutes from './routes/auth.routes.js'
 import groupsRoutes from './routes/groups.routes.js'
-import { requireAuth } from './middleware/requireAuth.js'
+import tasksRoutes from './routes/tasks.routes.js'
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js'
 
 const allowedOrigins = config.corsOrigin
@@ -11,10 +11,8 @@ const allowedOrigins = config.corsOrigin
   .map((o) => o.trim())
   .filter(Boolean)
 
-// 仅 3 个公开端点（§5.2 #1 #2 #10）；其余 /api 请求一律先经 requireAuth（BR-09）
-const PUBLIC_API_PATHS = new Set(['/api/health', '/api/auth/register', '/api/auth/login'])
-
 // 应用装配与路由挂载（不监听，便于 supertest 直接引入）
+// 受保护端点各自挂 requireAuth（身份只来自 JWT）；契约外路径统一落到 notFoundHandler → 404「接口不存在」
 export function createApp() {
   const app = express()
   app.disable('x-powered-by')
@@ -34,23 +32,12 @@ export function createApp() {
     return next()
   })
 
-  // 除公开端点外，/api 请求先认证：未带/无效 token 统一 401（§5.1、T05）
-  app.use('/api', (req, res, next) => {
-    if (req.method === 'OPTIONS') {
-      return next()
-    }
-    const path = `${req.baseUrl}${req.path}`.replace(/\/+$/, '').toLowerCase()
-    if (PUBLIC_API_PATHS.has(path)) {
-      return next()
-    }
-    return requireAuth(req, res, next)
-  })
-
   app.use(express.json({ limit: '100kb' }))
 
   app.use('/api/health', healthRoutes)
   app.use('/api/auth', authRoutes)
   app.use('/api/groups', groupsRoutes)
+  app.use('/api/tasks', tasksRoutes)
 
   app.use(notFoundHandler)
   app.use(errorHandler)
