@@ -14,3 +14,8 @@ export function createGroup(payload) {
 export function joinGroup(payload) {
   return http.post('/groups/join', payload)
 }
+
+// 接口 6：小组看板详情 → { id, name, inviteCode, ownerId, myRole, members, tasks }
+export function getGroup(gid) {
+  return http.get(`/groups/${gid}`)
+}
